@@ -8,6 +8,9 @@
 @font-face { font-family: "Satoshi"; src: url("../fonts/satoshi.woff2") format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("../fonts/inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("../fonts/inter-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/* 华文新魏 / 华文行楷：由本机 Windows 字体子集化，只含「韦人仁」三个字（各 2.6 KB） */
+@font-face { font-family: "STXinwei"; src: url("../fonts/st-xinwei.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "STXingkai"; src: url("../fonts/st-xingkai.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 /* ---------- 变量 ---------- */
 :root {
@@ -166,6 +169,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero__inner { position: relative; z-index: 1; padding: 0 var(--pad); max-width: 900px; }
 .hero h1 { font-family: var(--font-display); font-size: clamp(2.9rem, 8vw, 6.2rem); line-height: 1.02; letter-spacing: -.015em; }
 .hero h1 em { font-style: italic; }
+/* 中文名字：华文新魏（魏碑体），字面偏窄，放大一点与右侧斜体 Waylen 视觉等高 */
+.hero__cn { font-family: "STXinwei", "华文新魏", "Songti SC", "STSong", serif; font-size: 1.04em; letter-spacing: .02em; margin-right: .02em; }
 .hero__sub { margin-top: 22px; font-size: clamp(14px, 1.4vw, 17px); color: rgba(253, 251, 244, .88); }
 .hero .btn {
   margin-top: 34px; background: var(--cream); color: var(--green);
