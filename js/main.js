@@ -2,7 +2,7 @@
    韦人仁 Waylen · 个人主页
    原生 JS，无依赖。
    交互：顶栏 / 移动菜单 / 滚动入场 / 视差 / 图墙联动 /
-        环形卡片 / 手风琴 / 跑马灯 / 表单 / 导航高亮
+        卡片堆 / 手风琴 / 跑马灯 / 导航高亮
    ========================================================= */
 (function () {
   'use strict';
@@ -19,23 +19,27 @@
   /* ---------- 2. 移动菜单 ---------- */
   var burger = document.getElementById('burger');
   var menu = document.getElementById('mobileMenu');
-  function closeMenu() {
+  function setMenuState(open) {
     if (!burger || !menu) return;
-    burger.setAttribute('aria-expanded', 'false');
-    menu.classList.remove('is-open');
-    document.body.style.overflow = '';
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    menu.classList.toggle('is-open', open);
+    menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    [].slice.call(menu.querySelectorAll('a')).forEach(function (a) {
+      a.tabIndex = open ? 0 : -1;
+    });
+    document.body.style.overflow = open ? 'hidden' : '';
   }
+  function closeMenu() { setMenuState(false); }
   if (burger) {
     burger.addEventListener('click', function () {
       var open = burger.getAttribute('aria-expanded') === 'true';
-      if (open) { closeMenu(); return; }
-      burger.setAttribute('aria-expanded', 'true');
-      menu.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
+      setMenuState(!open);
     });
   }
   if (menu) menu.addEventListener('click', function (e) { if (e.target.closest('a')) closeMenu(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+  closeMenu();
 
   /* ---------- 3. 滚动入场 ---------- */
   var revealEls = [].slice.call(document.querySelectorAll('[data-reveal]'));

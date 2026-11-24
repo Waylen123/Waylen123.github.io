@@ -139,12 +139,19 @@ ul { margin: 0; padding: 0; list-style: none; }
 .header-cta:hover { background: var(--cream); color: var(--green); }
 .site-header.is-stuck .header-cta { background: var(--green); border-color: var(--green); color: var(--cream); }
 
-.burger { display: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; color: #fdfbf4; cursor: pointer; padding: 0; place-items: center; justify-self: end; }
+.burger { display: none; position: relative; grid-column: 3; justify-self: end; width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; color: #fdfbf4; cursor: pointer; padding: 0; }
 .site-header.is-stuck .burger { color: var(--ink); }
-.burger span { display: block; width: 20px; height: 1.5px; background: currentColor; margin: 4px auto; transition: transform .35s var(--ease), opacity .25s var(--ease); }
-.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
-.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+.burger span {
+  position: absolute; left: 50%; top: 50%; display: block;
+  width: 20px; height: 1.5px; margin: 0; background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform .35s var(--ease), opacity .25s var(--ease);
+}
+.burger span:nth-child(1) { transform: translate(-50%, calc(-50% - 6px)); }
+.burger span:nth-child(3) { transform: translate(-50%, calc(-50% + 6px)); }
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translate(-50%, -50%) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: translate(-50%, -50%) scaleX(.4); }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translate(-50%, -50%) rotate(-45deg); }
 
 .mobile-menu {
   position: fixed; inset: 0; z-index: 49; display: grid; align-content: center; gap: 6px;
@@ -246,7 +253,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .wall__row--offset { transform: translateX(-6%); }
 
 /* =========================================================
-   06 环形卡片（滚动驱动）
+   06 卡片堆（滚动驱动）
    ========================================================= */
 .orbit { position: relative; height: 320vh; background: var(--green); color: var(--cream); }
 .orbit__pin { position: sticky; top: 0; height: 100vh; display: grid; align-items: center; overflow: hidden; }
@@ -301,8 +308,19 @@ ul { margin: 0; padding: 0; list-style: none; }
    ========================================================= */
 .honor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 2.6vw, 32px); }
 .honor-card { padding: clamp(24px, 3vw, 38px); border: 1px solid var(--line-light); border-radius: var(--radius); background: rgba(243,240,231,.04); }
-.honor-card__stars { color: #cdd7b9; letter-spacing: .18em; font-size: 14px; }
+/* 荣誉层级标签（省级 / 区级），替代原模板遗留的五星 */
+.honor-card__tag {
+  display: inline-block;
+  padding: 5px 13px;
+  border: 1px solid rgba(205, 215, 185, .42);
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: .14em;
+  color: #cdd7b9;
+  background: rgba(205, 215, 185, .06);
+}
 .honor-card h3 { margin-top: 14px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.28; }
+.nb { white-space: nowrap; }
 .honor-card p { margin-top: 10px; color: rgba(243,240,231,.7); font-size: 14.5px; }
 .honor-card__who { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-light); font-size: 14px; }
 .honor-card__who img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
@@ -348,7 +366,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .shot { width: clamp(230px, 26vw, 340px); flex: none; margin: 0; }
 .shot img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; transition: transform .6s var(--ease); }
 .shot:hover img { transform: scale(1.03); }
-.shot figcaption { margin-top: 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
 
 /* =========================================================
    11 联系（只有联系方式，无表单）
@@ -396,7 +413,7 @@ ul { margin: 0; padding: 0; list-style: none; }
    响应式
    ========================================================= */
 @media (max-width: 1024px) {
-  .intro__grid, .contact__grid { grid-template-columns: 1fr; }
+  .intro__grid { grid-template-columns: 1fr; }
   .intro__collage { max-width: 560px; margin-inline: auto; }
   .skills__grid { grid-template-columns: 1fr; }
   .skills__side { position: static; }
@@ -408,7 +425,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 @media (max-width: 860px) {
   .nav, .header-cta { display: none; }
-  .burger { display: grid; }
+  .burger { display: block; }
   .site-header { padding-block: 14px; }
   .exp-item { grid-template-columns: 1fr; }
   .exp-item:nth-child(even) .exp-item__figure { order: 0; }
