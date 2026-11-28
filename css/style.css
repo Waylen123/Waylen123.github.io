@@ -414,7 +414,7 @@ ul { margin: 0; padding: 0; list-style: none; }
    ========================================================= */
 @media (max-width: 1024px) {
   .intro__grid { grid-template-columns: 1fr; }
-  .intro__collage { max-width: 560px; margin-inline: auto; }
+  .intro__collage { width: 100%; max-width: 560px; margin-inline: auto; }
   .skills__grid { grid-template-columns: 1fr; }
   .skills__side { position: static; }
   .location__grid { grid-template-columns: 1fr; }
