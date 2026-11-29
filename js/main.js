@@ -103,17 +103,32 @@
   var orbitIndexEl = document.getElementById('orbitIndex');
   var orbitOutro = document.getElementById('orbitOutro');
 
+  var staticCache = new Map();
+  function getStatic(el) {
+    var c = staticCache.get(el);
+    if (!c) {
+      var prev = el.style.transform;
+      el.style.transform = 'none';
+      var r = el.getBoundingClientRect();
+      el.style.transform = prev;
+      c = { top: r.top, height: r.height, sy: window.scrollY };
+      staticCache.set(el, c);
+    }
+    return c;
+  }
+
   function frame() {
     var vh = window.innerHeight;
     var sy = window.scrollY;
 
-    /* 视差 */
+    /* 视差：基于未变换的静态布局位置计算，避免自身 transform 污染测量形成反馈闭环 */
     if (!reduce) {
       parallaxEls.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
+        var c = getStatic(el);
+        var topNow = c.top + (sy - c.sy);
+        if (topNow + c.height < -200 || topNow > vh + 200) return;
         var speed = parseFloat(el.getAttribute('data-parallax')) || 0;
-        var mid = r.top + r.height / 2 - vh / 2;
+        var mid = topNow + c.height / 2 - vh / 2;
         el.style.transform = 'translate3d(0,' + (-mid * speed).toFixed(2) + 'px,0)';
       });
     }
@@ -192,7 +207,7 @@
     requestAnimationFrame(function () { scheduled = false; frame(); });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { frame(); }, { passive: true });
+  window.addEventListener('resize', function () { staticCache.clear(); frame(); }, { passive: true });
   onScroll();
   frame();
 })();

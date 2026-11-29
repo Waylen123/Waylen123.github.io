@@ -16,7 +16,7 @@
 ├─ js/main.js          ← 交互：菜单、滚动入场、手风琴、跑马灯、卡片堆
 ├─ favicon.svg         ← 站点图标（墨绿底 + 奶油色 W）
 ├─ fonts/              ← Instrument Serif / Satoshi / Inter（本地文件，断网可用）
-├─ html-tweaker-assets/ ← 现在页面上的实拍图都在这（13 张，2.19 MB，已压缩）
+├─ html-tweaker-assets/ ← 现在页面上的实拍图都在这（15 张，2.60 MB，已压缩）
 ├─ img/                ← 早期模板素材，hero / 图墙 / 跑马灯 / 联系页仍在用
 └─ .nojekyll           ← 给 GitHub Pages 用：告诉它别走 Jekyll
 ```
