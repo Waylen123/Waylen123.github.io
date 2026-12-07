@@ -200,13 +200,27 @@ ul { margin: 0; padding: 0; list-style: none; }
 .lede { font-size: clamp(15.5px, 1.25vw, 18px); line-height: 1.85; color: var(--ink-soft); }
 .lede + .lede { margin-top: 18px; }
 
-.intro__collage { position: relative; aspect-ratio: 1 / 1.06; }
+/* 拼贴区：统一坐标系（容器单位 cqw），四张图全部按容器宽度等比缩放。
+   不写任何固定 px、不用 transform 位移，窗口宽度一变，整组图同比例变化。 */
+.intro__collage { position: relative; aspect-ratio: 1 / 1.06; container-type: inline-size; }
 .intro__collage .ph { position: absolute; margin: 0; overflow: hidden; border-radius: 14px; box-shadow: 0 18px 44px rgba(24,28,20,.16); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .intro__collage img { width: 100%; height: 100%; object-fit: cover; }
-.ph--a { width: 54%; aspect-ratio: 4/5; left: 4%; top: 0; z-index: 2; }
-.ph--b { width: 42%; aspect-ratio: 1/1; right: 0; top: 8%; z-index: 2; }
-.ph--c { width: 46%; aspect-ratio: 4/5; right: 6%; bottom: 0; z-index: 4; }
-.ph--d { width: 50%; aspect-ratio: 3/2; left: 2%; top: 34%; z-index: 3; }
+.ph--a { width: 54cqw; aspect-ratio: 4 / 5; left: 4cqw; top: 0; z-index: 2; }
+.ph--b { width: 42cqw; aspect-ratio: 1 / 1; right: 0; top: 8.5cqw; z-index: 2; }
+.ph--c { width: 46cqw; aspect-ratio: 4 / 5; right: 6cqw; bottom: 0; z-index: 4; }
+.ph--d { width: 55.3cqw; aspect-ratio: 273 / 190; left: -2cqw; top: 58.1cqw; z-index: 3; }
+/* 兜底：微调器曾把 px 位移写成内联 transform。若浏览器缓存了旧 HTML，
+   残留的内联位移会叠加到上面的坐标上，把吉他照推低约 110px。
+   这里强制清零，保证无论加载到哪一版 HTML，都按上面的坐标渲染。 */
+.intro__collage .ph--d,
+.intro__collage .ph--d img { transform: none !important; }
+/* 旧浏览器不支持容器查询时，退回百分比写法（比例一致） */
+@supports not (container-type: inline-size) {
+  .ph--a { width: 54%; left: 4%; top: 0; }
+  .ph--b { width: 42%; right: 0; top: 8%; }
+  .ph--c { width: 46%; right: 6%; bottom: 0; }
+  .ph--d { width: 55.3%; aspect-ratio: 273 / 190; left: -2%; top: 54.8%; }
+}
 
 /* =========================================================
    03 经历
@@ -279,6 +293,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 .card3d__body { padding: clamp(16px, 2vw, 24px) clamp(18px, 2.4vw, 28px) clamp(20px, 2.6vw, 28px); }
 .card3d h3 { font-family: var(--font-display); font-size: clamp(1.15rem, 2vw, 1.7rem); line-height: 1.22; margin-top: 8px; }
 .card3d__body p { margin-top: 10px; font-size: 13.5px; color: var(--ink-soft); max-width: 48ch; }
+/* 卡片内跳转链接（如茶记内测版） */
+.card3d__link {
+  display: inline-block;
+  margin-top: 16px;
+  padding-bottom: 2px;
+  font-size: 13px;
+  letter-spacing: .02em;
+  color: var(--olive);
+  border-bottom: 1px solid rgba(110, 123, 92, .45);
+  transition: color .3s var(--ease), border-color .3s var(--ease);
+}
+.card3d__link:hover { color: var(--ink); border-color: var(--ink); }
 
 /* 最后一张飞走后的收尾文案 */
 .orbit__outro {
@@ -306,11 +332,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* =========================================================
    08 荣誉
    ========================================================= */
-.honor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 2.6vw, 32px); }
-.honor-card { padding: clamp(24px, 3vw, 38px); border: 1px solid var(--line-light); border-radius: var(--radius); background: rgba(243,240,231,.04); }
+.honor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 1.9vw, 26px); }
+.honor-card { display: flex; flex-direction: column; padding: clamp(20px, 2.2vw, 30px); border: 1px solid var(--line-light); border-radius: var(--radius); background: rgba(243,240,231,.04); }
 /* 荣誉层级标签（省级 / 区级），替代原模板遗留的五星 */
 .honor-card__tag {
   display: inline-block;
+  align-self: flex-start;
   padding: 5px 13px;
   border: 1px solid rgba(205, 215, 185, .42);
   border-radius: 999px;
@@ -319,10 +346,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   color: #cdd7b9;
   background: rgba(205, 215, 185, .06);
 }
-.honor-card h3 { margin-top: 14px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.28; }
+.honor-card h3 { margin-top: 14px; font-family: var(--font-display); font-size: clamp(1.08rem, 1.55vw, 1.4rem); line-height: 1.3; }
 .nb { white-space: nowrap; }
 .honor-card p { margin-top: 10px; color: rgba(243,240,231,.7); font-size: 14.5px; }
-.honor-card__who { display: flex; align-items: center; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-light); font-size: 14px; }
+.honor-card__who { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line-light); font-size: 14px; }
+.honor-card p { margin-bottom: 22px; }
 .honor-card__who img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 .honor-card__who small { color: rgba(243,240,231,.55); }
 
@@ -419,6 +447,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .skills__side { position: static; }
   .location__grid { grid-template-columns: 1fr; }
   .honor-grid { grid-template-columns: 1fr; }
+  .honor-card h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
   .maestro__facts { grid-template-columns: repeat(3, 1fr); }
   .maestro__facts div:nth-child(3n) { border-right: 0; }
 }
