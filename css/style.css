@@ -453,6 +453,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 @media (max-width: 860px) {
+  :root { --section-y: clamp(52px, 13vw, 72px); }
   .nav, .header-cta { display: none; }
   .burger { display: block; }
   .site-header { padding-block: 14px; }
@@ -478,5 +479,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .shot { width: 66vw; }
   .acc__panel ul { padding-left: 4px; }
   .footer__bar { justify-content: flex-start; }
-  .intro__collage { aspect-ratio: 1 / 1.1; }
+  /* 拼贴在手机端必须与桌面保持同一宽高比（1/1.06）：
+     咖啡师照 ph--c 以 bottom:0 锚定，若改成更高的 1/1.1，
+     它会被向下推、与上方演讲照 ph--b 之间露出一条底色空隙。 */
 }
