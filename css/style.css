@@ -388,7 +388,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .marquee { position: relative; margin-top: clamp(20px, 3vw, 36px); overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.marquee__track { display: flex; gap: clamp(16px, 2vw, 28px); width: max-content; animation: marquee 46s linear infinite; }
+.marquee__track { display: flex; gap: clamp(16px, 2vw, 28px); width: max-content; animation: marquee 80s linear infinite; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .shot { width: clamp(230px, 26vw, 340px); flex: none; margin: 0; }
@@ -475,7 +475,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hero { min-height: 92svh; }
   .wall__row img { width: min(46vw, 220px); }
   .orbit__head { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .marquee__track { animation-duration: 34s; }
+  .marquee__track { animation-duration: 58s; }
   .shot { width: 66vw; }
   .acc__panel ul { padding-left: 4px; }
   .footer__bar { justify-content: flex-start; }
