@@ -103,6 +103,49 @@
   var orbitIndexEl = document.getElementById('orbitIndex');
   var orbitOutro = document.getElementById('orbitOutro');
 
+  /* 图墙每排的实际可位移距离（px）。
+     行宽不足一屏时（大屏 / 超宽窗口），先借用另一排的照片补齐，
+     避免滑动到末端时右边露出一大块空白；位移量同时受「行宽 - 视口宽」限制，
+     所以任何窗口宽度下都不会滑出内容。 */
+  var wallTravel = [];
+  var wallStagger = [];
+  var STAGGER = 40;                 // 第二排恒定错位，避免两排在滚动中正好对齐成一格格网格
+  function cloneInto(row, node) {
+    var c = node.cloneNode(true);
+    c.setAttribute('data-clone', '');
+    if (c.tagName === 'IMG') { c.setAttribute('alt', ''); c.setAttribute('aria-hidden', 'true'); }
+    row.appendChild(c);
+  }
+  function measureWall() {
+    var vw = window.innerWidth;
+    /* 先清掉上次（resize 前）补的克隆，再取快照，避免重复叠加 */
+    wallRows.forEach(function (row) {
+      [].slice.call(row.querySelectorAll('[data-clone]')).forEach(function (n) { row.removeChild(n); });
+    });
+    var snap = wallRows.map(function (r) { return [].slice.call(r.children); });
+    wallRows.forEach(function (row, i) {
+      /* 不够宽：先借用另一排的照片补齐（轮转 3 位，避免两排同一张图正好上下相邻） */
+      if (row.scrollWidth < vw + 8) {
+        var other = snap[1 - i] || snap[i];
+        var rot = Math.min(3, other.length - 1);
+        other.slice(rot).concat(other.slice(0, rot)).forEach(function (k) { cloneInto(row, k); });
+      }
+      var guard = 0;
+      while (row.scrollWidth < vw + 8 && guard < 2) {
+        [].slice.call(row.children).forEach(function (k) {
+          if (k.hasAttribute('data-clone')) return;
+          cloneInto(row, k);
+        });
+        guard++;
+      }
+      var slack = Math.max(0, row.scrollWidth - vw);
+      var st = i === 0 ? 0 : Math.min(STAGGER, Math.round(slack * 0.4));   // 余量小时错位同步收小，不吃掉位移
+      /* 位移控制在 12vw 以内，滚动幅度与原来的 10% 观感一致 */
+      wallTravel[i] = Math.min(slack - st, Math.max(48, vw * 0.12));
+      wallStagger[i] = st;
+    });
+  }
+
   var staticCache = new Map();
   function getStatic(el) {
     var c = staticCache.get(el);
@@ -121,6 +164,13 @@
     var vh = window.innerHeight;
     var sy = window.scrollY;
 
+    /* 一帧内：先把要用的布局尺寸全部读完，再统一写 transform，
+       避免「读 → 写 → 读」触发同步重排（layout thrashing） */
+    if (!reduce) parallaxEls.forEach(getStatic);          // 预热静态位置缓存
+    var wallRect = (wallRows.length && wallSection) ? wallSection.getBoundingClientRect() : null;
+    var orbitRect = (orbit && orbitCards.length) ? orbit.getBoundingClientRect() : null;
+    var orbitTotal = (orbit && orbitCards.length) ? orbit.offsetHeight - vh : 0;
+
     /* 视差：基于未变换的静态布局位置计算，避免自身 transform 污染测量形成反馈闭环 */
     if (!reduce) {
       parallaxEls.forEach(function (el) {
@@ -133,32 +183,30 @@
       });
     }
 
-    /* 图墙：两排反向平移 */
-    if (wallRows.length && wallSection) {
-      var wr = wallSection.getBoundingClientRect();
-      var p = clamp((vh - wr.top) / (vh + wr.height), 0, 1);   // 0→1 随滚动
+    /* 图墙：两排反向平移，首尾都贴边（位移量 = 行宽 - 视口宽，见 measureWall） */
+    if (wallRect) {
+      var pWall = clamp((vh - wallRect.top) / (vh + wallRect.height), 0, 1);   // 0→1 随滚动
       wallRows.forEach(function (row, i) {
-        var dir = i === 0 ? -1 : 1;
-        var base = i === 0 ? 0 : -6;                            // 第二排初始偏移见 CSS
-        var shift = base + dir * p * 10;                        // 最多再动 10%
-        row.style.transform = 'translate3d(' + shift.toFixed(2) + '%,0,0)';
+        var t = wallTravel[i] || 0;
+        var s = wallStagger[i] || 0;
+        var x = i === 0 ? -t * pWall : -(t * (1 - pWall) + s);   // 第一排向左、第二排向右
+        row.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
       });
     }
 
     /* 卡片堆：一张张斜着飞走；往回滚原路叠回（纯进度函数，天然可逆） */
-    if (orbit && orbitCards.length) {
-      var orect = orbit.getBoundingClientRect();
-      var total = orbit.offsetHeight - vh;
-      var p = total > 0 ? clamp((-orect.top) / total, 0, 1) : 0;
+    if (orbitRect) {
+      var total = orbitTotal;
+      var pOrbit = total > 0 ? clamp((-orbitRect.top) / total, 0, 1) : 0;
       var n = orbitCards.length;
       var seg = 1 / n;
       var vw = window.innerWidth, vh2 = vh;
-      var front = p / seg;                       // 0 → n，表示「已经飞走了几张」
+      var front = pOrbit / seg;                       // 0 → n，表示「已经飞走了几张」
       var active = Math.min(n - 1, Math.floor(front + 0.5));   // 当前压在顶上那张
 
       orbitCards.forEach(function (card, i) {
         // 该卡自己的飞出进度：0 静止在堆里，1 完全飞走
-        var local = clamp((p - i * seg) / seg, 0, 1);
+        var local = clamp((pOrbit - i * seg) / seg, 0, 1);
         // 堆内深度：上面还压着几张（随前面卡飞走而减小）
         var depth = clamp(i - front, 0, n);
         var dir = i % 2 === 0 ? 1 : -1;          // 偶数往右斜上，奇数往左斜上
@@ -192,7 +240,7 @@
         orbitIndexEl.textContent = ('0' + (active + 1)).slice(-2);
       }
       if (orbitOutro) {
-        var allGone = p > 0.93;          // 四张都飞走后，淡入收尾文案
+        var allGone = pOrbit > 0.93;          // 四张都飞走后，淡入收尾文案
         orbitOutro.classList.toggle('is-on', allGone);
         orbitOutro.setAttribute('aria-hidden', allGone ? 'false' : 'true');
       }
@@ -207,7 +255,8 @@
     requestAnimationFrame(function () { scheduled = false; frame(); });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { staticCache.clear(); frame(); }, { passive: true });
+  window.addEventListener('resize', function () { staticCache.clear(); measureWall(); frame(); }, { passive: true });
+  measureWall();
   onScroll();
   frame();
 })();

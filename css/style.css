@@ -19,7 +19,6 @@
   --ink: #23261f;
   --ink-soft: #5a5f52;
   --green: #2c3229;
-  --green-2: #363d31;
   --olive: #6e7b5c;
   --line: rgba(35, 38, 31, 0.14);
   --line-light: rgba(243, 240, 231, 0.18);
@@ -94,8 +93,6 @@ ul { margin: 0; padding: 0; list-style: none; }
   transition: transform .35s var(--ease), background .35s var(--ease), color .35s var(--ease);
 }
 .btn:hover { transform: translateY(-2px); background: var(--olive); }
-.btn--ghost { background: transparent; color: var(--cream); border-color: rgba(243, 240, 231, .5); }
-.btn--ghost:hover { background: var(--cream); color: var(--green); }
 
 .link-arrow {
   display: inline-flex; align-items: center; gap: 10px;
@@ -263,8 +260,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .wall { padding-block: var(--section-y); overflow: hidden; }
 .wall__rows { display: grid; gap: clamp(12px, 1.6vw, 20px); margin-top: clamp(28px, 4vw, 48px); }
 .wall__row { display: flex; gap: clamp(12px, 1.6vw, 20px); width: max-content; will-change: transform; }
-.wall__row img { width: clamp(200px, 22vw, 300px); aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
-.wall__row--offset { transform: translateX(-6%); }
+.wall__row img { width: clamp(190px, 20vw, 300px); aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
+/* 第二排的横向偏移由 JS 统一按「行宽 - 视口宽」计算，这里不再写死百分比 */
 
 /* =========================================================
    06 卡片堆（滚动驱动）
@@ -326,7 +323,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .location__card { padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,.34); }
 .location__card h3 { font-family: var(--font-display); font-size: clamp(1.15rem, 1.9vw, 1.5rem); }
 .location__card p { margin-top: 10px; color: var(--ink-soft); font-size: 14.5px; }
-.location__strip { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: clamp(12px, 2vw, 20px); margin-top: clamp(28px, 4vw, 48px); }
+.location__strip { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: clamp(12px, 2vw, 20px); margin-top: clamp(28px, 4vw, 48px); align-items: center; }
 .location__strip img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 12px; }
 
 /* =========================================================
